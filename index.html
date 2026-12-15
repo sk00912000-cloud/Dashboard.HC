@@ -134,7 +134,7 @@
             <option value="ALL">All Branches (সব ব্রাঞ্চ)</option>
             <option value="BLVD.1">BLVD.1</option>
             <option value="BLVD">BLVD</option>
-            <option value="BLVD 1/2">BLVD 1/2</option>
+            <option value="BLVD.2">BLVD.2</option>
           </select>
         </div>
         <div>
@@ -416,7 +416,7 @@
             <select id="sampleBranch" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">
               <option value="BLVD.1">BLVD.1</option>
               <option value="BLVD">BLVD</option>
-              <option value="BLVD 1/2">BLVD 1/2</option>
+              <option value="BLVD.2">BLVD.2</option>
             </select>
           </div>
           <div>
@@ -624,7 +624,7 @@ let blvdStockItems = [];
         paymentMethod: String(raw["Payment Method"] || raw.paymentMethod || "Cash").trim(),
         items: String(raw["Items"] || raw.items || "").trim(),
         discount: Number(raw["Discount"] ?? raw.discount ?? 0) || 0,
-        cashier: String(raw["Cashier"] || raw.cashier || "Admin").trim(),
+        cashier: String(raw["Cashier"] || raw.cashier || "Cashier 1").trim(),
         total: Number(raw["Total (SAR)"] ?? raw.total ?? 0) || 0,
         printStatus: String(raw["Print Status"] || raw.printStatus || "No Print").trim(),
         status: String(raw["Status"] || raw.status || "Completed").trim(),
@@ -636,7 +636,7 @@ let blvdStockItems = [];
       return {
         shiftId: String(raw["Shift ID"] || raw.shiftId || "SHF-DEFAULT"),
         branch: String(raw["Branch"] || raw.branch || "BLVD.1"),
-        cashier: String(raw["Cashier"] || raw.cashier || "Admin"),
+        cashier: String(raw["Cashier"] || raw.cashier || "Cashier 1"),
         openedAt: formatRiyadhTimestamp(raw["Opened At"] || raw.openedAt || ""),
         openingCash: Number(raw["Opening Cash"] ?? raw.openingCash ?? 0) || 0,
         cashSales: Number(raw["Cash Sales"] ?? raw.cashSales ?? 0) || 0,
@@ -646,7 +646,6 @@ let blvdStockItems = [];
         status: String(raw["Status"] || raw.status || "Open")
       };
     }
-
     function getCombinedOrders() {
       return [...serverOrders, ...localTestOrders];
     }
