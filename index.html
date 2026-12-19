@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hazzat Chapati — Real-Time Sales & Shift Dashboard</title>
+  <title>Hazzat Chapati — Real-Time Sales & Stock Dashboard</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -11,99 +11,59 @@
   <script>
     tailwind.config = {
       darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'Noto Sans Bengali', 'system-ui', 'sans-serif'],
-          }
-        }
-      }
+      theme: { extend: { fontFamily: { sans: ['Inter', 'Noto Sans Bengali', 'system-ui', 'sans-serif'] } } }
     };
   </script>
   <style>
     body { font-family: 'Inter', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
-    @keyframes pulseSoft {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.92); }
-    }
+    @keyframes pulseSoft { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.92); } }
     .live-dot { animation: pulseSoft 2s infinite ease-in-out; }
-    @media print {
-      .no-print { display: none !important; }
-      body { background: #ffffff !important; color: #111827 !important; }
-      .print-card { border: 1px solid #d1d5db !important; box-shadow: none !important; }
-    }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
-  <!-- Header -->
-  <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 no-print">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-        <div class="flex items-center justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-full bg-amber-500/15 ring-2 ring-amber-500/70 flex items-center justify-center font-extrabold text-amber-600 dark:text-amber-400 shrink-0">
-              HC
-            </div>
-            <div>
-              <div class="flex items-center gap-2 flex-wrap">
-                <h1 class="text-base sm:text-lg font-extrabold tracking-tight">Hazzat Chapati — Sales & Shift Dashboard</h1>
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-                  <span class="w-2 h-2 rounded-full bg-emerald-500 live-dot"></span>
-                  <span id="liveModeText">Connecting...</span>
-                </span>
-                <span id="toastBanner" class="hidden px-2.5 py-0.5 rounded-lg font-medium text-xs"></span>
-              </div>
-              <p class="text-xs text-slate-500 dark:text-slate-400">
-                Last Sync: <span id="lastSyncTime" class="tabular-nums font-medium">--</span>
-              </p>
-            </div>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-full bg-amber-500/15 ring-2 ring-amber-500/70 flex items-center justify-center font-extrabold text-amber-600 dark:text-amber-400">HC</div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight">Hazzat Chapati — Owner Dashboard</h1>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 live-dot"></span>
+              <span id="liveModeText">Connecting...</span>
+            </span>
+            <span id="toastBanner" class="hidden px-2.5 py-0.5 rounded-lg font-medium text-xs"></span>
           </div>
-
-          <button id="themeToggleBtn" type="button" class="lg:hidden px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900">
-            Theme
-          </button>
-        </div>
-
-        <div class="flex items-center gap-2 flex-wrap">
-          <button id="refreshBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">
-            ↻ Refresh
-          </button>
-          <button id="openSampleModalBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white transition">
-            + Test Order
-          </button>
-          <button id="toggleConfigBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-            API URL
-          </button>
-          <button id="exportCsvBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-            Export CSV
-          </button>
-          <button id="printBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-            Print
-          </button>
-          <button id="themeToggleDesktopBtn" type="button" class="hidden lg:inline-flex px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-            🌗 Theme
-          </button>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Last Sync: <span id="lastSyncTime" class="tabular-nums font-medium">--</span>
+            <span class="mx-1.5">•</span>
+            <span>Created by Sohel</span>
+          </p>
         </div>
       </div>
 
-      <!-- Endpoint Config Panel -->
-      <div id="configPanel" class="hidden mt-3 pt-3 border-t border-slate-200 dark:border-slate-800 no-print">
-        <form id="sheetConfigForm" class="flex flex-col sm:flex-row gap-2">
-          <input id="endpointUrlInput" type="url" required placeholder="https://script.google.com/macros/s/.../exec"
-            class="flex-1 px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
-          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 dark:bg-amber-600 text-white">Save & Sync</button>
-          <button type="button" id="resetUrlBtn" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700">Reset Default</button>
-          <button type="button" id="closeConfigBtn" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-500">Close</button>
-        </form>
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="refreshBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white">↻ Refresh</button>
+        <button id="toggleConfigBtn" type="button" class="hidden md:inline-flex px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700">API URL</button>
+        <button id="exportCsvBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700">Export CSV</button>
+        <button id="themeToggleDesktopBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700">🌗</button>
       </div>
+    </div>
+
+    <div id="configPanel" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-3">
+      <form id="sheetConfigForm" class="flex flex-col sm:flex-row gap-2">
+        <input id="endpointUrlInput" type="url" required class="flex-1 px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+        <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-amber-600 text-white">Save & Sync</button>
+        <button type="button" id="resetUrlBtn" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700">Reset Default</button>
+      </form>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
     <!-- Filters -->
-    <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm no-print">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+    <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         <div>
           <label class="block text-xs font-semibold mb-1 text-slate-500">Date</label>
           <input id="filterDate" type="date" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
@@ -129,208 +89,87 @@
         <div>
           <label class="block text-xs font-semibold mb-1 text-slate-500">Cashier</label>
           <select id="filterCashier" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">
-            <option value="ALL">All Cashiers (সব ক্যাশিয়ার)</option>
+            <option value="ALL">All Cashiers</option>
           </select>
         </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1 text-slate-500">Search</label>
-          <input id="filterSearch" type="text" placeholder="Order ID, item, cashier..." class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
-        </div>
         <div class="flex items-end">
-          <button id="clearFiltersBtn" type="button" class="w-full px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-            Clear Filters
-          </button>
+          <button id="clearFiltersBtn" type="button" class="w-full px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700">Clear Filters</button>
         </div>
       </div>
-      <div class="mt-3 text-xs text-slate-500 flex justify-between items-center">
-        <span id="activeFilterCount">Showing 0 of 0 orders</span>
+      <div class="mt-2 text-xs text-slate-500 flex justify-between">
+        <span id="activeFilterCount">Showing 0 orders</span>
+        <span id="apiDebugText" class="text-[11px] text-slate-400"></span>
       </div>
     </section>
 
     <!-- KPI Cards -->
-    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm print-card">
+    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
         <div class="text-xs font-semibold text-slate-500">Net Sales (SAR)</div>
         <div id="kpiNetSales" class="mt-1 text-xl font-extrabold tabular-nums text-emerald-600">0.00</div>
       </div>
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm print-card">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
         <div class="text-xs font-semibold text-slate-500">Total Orders</div>
         <div id="kpiTotalOrders" class="mt-1 text-xl font-extrabold tabular-nums">0</div>
         <div id="kpiOrderBreakdown" class="text-[11px] text-slate-500 mt-0.5">0 Completed • 0 Returned</div>
       </div>
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm print-card">
-        <div class="text-xs font-semibold text-slate-500">Avg Order (SAR)</div>
-        <div id="kpiAvgOrder" class="mt-1 text-xl font-extrabold tabular-nums">0.00</div>
-      </div>
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm print-card">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
         <div class="text-xs font-semibold text-slate-500">Cash Sales (SAR)</div>
         <div id="kpiCashSales" class="mt-1 text-xl font-extrabold tabular-nums">0.00</div>
       </div>
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm print-card">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
         <div class="text-xs font-semibold text-slate-500">Card Sales (SAR)</div>
         <div id="kpiCardSales" class="mt-1 text-xl font-extrabold tabular-nums">0.00</div>
       </div>
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm print-card">
-        <div class="text-xs font-semibold text-slate-500">Split Cash (SAR)</div>
-        <div id="kpiSplitCash" class="mt-1 text-xl font-extrabold tabular-nums">0.00</div>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
+        <div class="text-xs font-semibold text-slate-500">Discount (SAR)</div>
+        <div id="totalDiscountLabel" class="mt-1 text-xl font-extrabold tabular-nums text-amber-600">0.00</div>
       </div>
     </section>
 
-    <!-- Payment Breakdown & Shift Summary -->
-    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm print-card space-y-4">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-bold">Payment Breakdown</h2>
-          <span id="paymentTotalLabel" class="text-xs font-bold tabular-nums text-emerald-600">0.00 SAR</span>
-        </div>
-
-        <div class="space-y-3 text-xs">
-          <div>
-            <div class="flex justify-between font-semibold mb-1">
-              <span>Cash (<span id="barCashPct">0%</span>)</span>
-              <span id="barCashAmount" class="tabular-nums">0.00</span>
-            </div>
-            <div class="h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-              <div id="barCashFill" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width:0%"></div>
-            </div>
-          </div>
-
-          <div>
-            <div class="flex justify-between font-semibold mb-1">
-              <span>Card (<span id="barCardPct">0%</span>)</span>
-              <span id="barCardAmount" class="tabular-nums">0.00</span>
-            </div>
-            <div class="h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-              <div id="barCardFill" class="h-full bg-amber-500 rounded-full transition-all duration-300" style="width:0%"></div>
-            </div>
-          </div>
-
-          <div>
-            <div class="flex justify-between font-semibold mb-1">
-              <span>Split Cash (<span id="barSplitPct">0%</span>)</span>
-              <span id="barSplitAmount" class="tabular-nums">0.00</span>
-            </div>
-            <div class="h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-              <div id="barSplitFill" class="h-full bg-blue-500 rounded-full transition-all duration-300" style="width:0%"></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs">
-          <span class="text-slate-500 font-semibold">Total Discount Given</span>
-          <span id="totalDiscountLabel" class="font-extrabold tabular-nums text-amber-600 dark:text-amber-400">0.00 SAR</span>
-        </div>
-      </div>
-
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm print-card space-y-3">
-        <div class="flex items-center justify-between">
-          <div>
-            <h2 class="text-sm font-bold">Active / Latest Shift</h2>
-            <p class="text-xs text-slate-500">Status: <span id="shiftStatusText" class="font-semibold">Open</span></p>
-          </div>
-          <button id="toggleShiftStatusBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 no-print">
-            Toggle Status
-          </button>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5 text-xs">
-          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-            <div class="text-slate-500">Shift ID</div>
-            <div id="shiftIdVal" class="font-bold mt-0.5 tabular-nums">SHF-DEFAULT</div>
-          </div>
-          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-            <div class="text-slate-500">Branch • Cashier</div>
-            <div id="shiftBranchCashierVal" class="font-bold mt-0.5">BLVD.1 • Cashier 1</div>
-          </div>
-          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-            <div class="text-slate-500">Opened At</div>
-            <div id="shiftOpenedVal" class="font-bold mt-0.5 tabular-nums">--</div>
-          </div>
-          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-            <div class="text-slate-500">Opening Cash</div>
-            <div id="shiftOpeningCashVal" class="font-bold mt-0.5 tabular-nums">0.00 SAR</div>
-          </div>
-          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-            <div class="text-slate-500">Cash Sales</div>
-            <div id="shiftCashSalesVal" class="font-bold mt-0.5 tabular-nums">0.00 SAR</div>
-          </div>
-          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-            <div class="text-slate-500">Card Sales</div>
-            <div id="shiftCardSalesVal" class="font-bold mt-0.5 tabular-nums">0.00 SAR</div>
-          </div>
-          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-            <div class="text-slate-500">Expected Cash</div>
-            <div id="shiftExpectedCashVal" class="font-bold mt-0.5 tabular-nums">0.00 SAR</div>
-          </div>
-          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-            <div class="text-slate-500">Cash Diff / Net Sales</div>
-            <div class="font-bold mt-0.5 tabular-nums">
-              <span id="shiftCashDiffVal">0.00 SAR</span> • <span id="shiftNetSalesVal" class="text-emerald-600">0.00 SAR</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Orders Table -->
-    <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm print-card overflow-hidden">
+    <!-- Items Sold Summary -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-        <h2 class="text-sm font-bold">Orders Log</h2>
-        <span id="tableSummaryBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 tabular-nums">0 Orders Shown</span>
+        <h2 class="text-sm font-bold">Items Sold Summary</h2>
+        <span id="itemsSoldBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">0 Items</span>
       </div>
-
-      <div class="hidden md:block overflow-x-auto">
-        <table class="w-full text-left border-collapse text-sm">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
           <thead>
-            <tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase text-slate-500 bg-slate-50/70 dark:bg-slate-800/40">
-              <th class="py-3 px-4">Order ID</th>
-              <th class="py-3 px-4">Date & Time</th>
-              <th class="py-3 px-4">Branch</th>
-              <th class="py-3 px-4">Payment</th>
-              <th class="py-3 px-4">Items</th>
-              <th class="py-3 px-4 text-right">Discount</th>
-              <th class="py-3 px-4">Cashier</th>
-              <th class="py-3 px-4 text-right">Total (SAR)</th>
-              <th class="py-3 px-4">Print</th>
-              <th class="py-3 px-4">Status</th>
-              <th class="py-3 px-4 text-center no-print">Action</th>
+            <tr class="border-b border-slate-200 dark:border-slate-800 uppercase text-slate-500 bg-slate-50/70 dark:bg-slate-800/40">
+              <th class="py-2.5 px-4">Item</th>
+              <th class="py-2.5 px-4 text-right">Qty Sold</th>
+              <th class="py-2.5 px-4 text-right">Est. Revenue (SAR)</th>
             </tr>
           </thead>
-          <tbody id="ordersTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+          <tbody id="itemsSoldTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+          <tfoot id="itemsSoldTableFoot" class="border-t-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 font-extrabold">
+            <tr>
+              <td class="py-3 px-4">Total</td>
+              <td id="itemsTotalQty" class="py-3 px-4 text-right tabular-nums">0</td>
+              <td id="itemsTotalRevenue" class="py-3 px-4 text-right tabular-nums text-emerald-600 dark:text-emerald-400">0.00</td>
+            </tr>
+          </tfoot>
         </table>
-      </div>
-
-      <div id="ordersMobileList" class="md:hidden divide-y divide-slate-100 dark:divide-slate-800"></div>
-
-      <div id="emptyOrdersState" class="hidden py-10 px-4 text-center text-sm text-slate-500">
-        কোনো অর্ডার পাওয়া যায়নি।
       </div>
     </section>
 
-    <!-- BLVD Stock Section -->
-    <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm print-card overflow-hidden">
+    <!-- BLVD Live Stock -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div class="flex items-center gap-2.5">
-          <h2 class="text-sm font-bold">BLVD Inventory Stock</h2>
+          <h2 class="text-sm font-bold">BLVD Live Stock</h2>
           <span id="lowStockCountBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300">0 Low Stock</span>
         </div>
-        <div class="flex items-center gap-2 flex-wrap no-print">
+        <div class="flex items-center gap-2 flex-wrap">
           <input id="stockSearchInput" type="text" placeholder="Search stock..." class="px-3 py-1.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
-          <select id="stockCategorySelect" class="px-3 py-1.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">
-            <option value="ALL">All Categories</option>
-            <option value="Food">Food</option>
-            <option value="Non-Food">Non-Food</option>
-          </select>
-          <button id="toggleLowOnlyBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700">
-            Show Low Only
-          </button>
+          <button id="toggleLowOnlyBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700">Show Low Only</button>
         </div>
       </div>
-
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-sm">
+        <table class="w-full text-left border-collapse text-xs">
           <thead>
-            <tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase text-slate-500 bg-slate-50/70 dark:bg-slate-800/40">
+            <tr class="border-b border-slate-200 dark:border-slate-800 uppercase text-slate-500 bg-slate-50/70 dark:bg-slate-800/40">
               <th class="py-2.5 px-4">Product</th>
               <th class="py-2.5 px-4">Category</th>
               <th class="py-2.5 px-4 text-right">Net Stock</th>
@@ -344,269 +183,103 @@
     </section>
   </main>
 
-  <!-- Sample Order Modal -->
-  <div id="sampleOrderModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4 no-print">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-lg p-5 shadow-xl">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
-        <h3 class="text-base font-bold">Add Test Order</h3>
-        <button type="button" id="closeSampleModalBtn" class="text-slate-500 hover:text-slate-800 dark:hover:text-white text-lg">✕</button>
-      </div>
-
-      <form id="sampleOrderForm" class="mt-4 space-y-3">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold mb-1">Branch</label>
-            <select id="sampleBranch" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">
-              <option value="BLVD.1">BLVD.1</option>
-              <option value="BLVD.2">BLVD.2</option>
-              <option value="BLVD">BLVD</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold mb-1">Payment Method</label>
-            <select id="samplePayment" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">
-              <option value="Cash">Cash</option>
-              <option value="Card">Card</option>
-              <option value="Split">Split</option>
-            </select>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold mb-1">Items</label>
-          <input id="sampleItems" type="text" value="Karak Classic x1, Chapati Cheese x1" required class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
-        </div>
-
-        <div class="grid grid-cols-3 gap-3">
-          <div>
-            <label class="block text-xs font-semibold mb-1">Total (SAR)</label>
-            <input id="sampleTotal" type="number" step="0.01" value="18" required class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold mb-1">Discount</label>
-            <input id="sampleDiscount" type="number" step="0.01" value="0" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold mb-1">Cashier</label>
-            <input id="sampleCashier" type="text" value="Cashier 1" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
-          </div>
-        </div>
-
-        <div class="pt-3 flex justify-end gap-2">
-          <button type="button" id="cancelSampleBtn" class="px-4 py-2 rounded-xl text-sm font-semibold border border-slate-300 dark:border-slate-700">Cancel</button>
-          <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white">Add Order</button>
-        </div>
-      </form>
+  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-3">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+      <span>Hazzat Chapati — Owner Dashboard</span>
+      <span class="font-semibold">Created by Sohel</span>
     </div>
-  </div>
+  </footer>
 
   <script>
     const DEFAULT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxZkt4FUMEPXmISduM8gtLvY2n8V9LBBuW6VvjwlLEIVE2DjVau9afq6Xupfx0HzAWf/exec";
     const STORAGE_KEY_URL = "hc_dashboard_endpoint_url";
 
+    const MENU_PRICES_SAR = {
+      "karak classic": 6,
+      "chips & cheese": 14,
+      "tea": 5,
+      "water": 2,
+      "chips": 8,
+      "chapati nutella": 12,
+      "chapati hallom": 15,
+      "chapati halloum": 15,
+      "karak zafron": 7
+    };
+
     let serverOrders = [];
-    let localTestOrders = [];
-    let allShifts = [];
     let allCashiers = [];
     let blvdStockItems = [];
     let showLowStockOnly = false;
 
-    function isLowStockItem(netStock, minStock) {
-      const current = Number(netStock);
-      const limit = Number(minStock);
-      const safeCurrent = isNaN(current) ? 0 : current;
-      const safeLimit = isNaN(limit) ? 15 : limit;
-      return safeCurrent <= safeLimit;
+    const escapeHtml = v => String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    const csvCell = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+    const getEndpoint = () => (document.getElementById("endpointUrlInput").value || localStorage.getItem(STORAGE_KEY_URL) || DEFAULT_WEB_APP_URL).trim();
+
+    function formatStockNum(val) {
+      const n = Number(val || 0);
+      if (Number.isNaN(n)) return "0";
+      return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/\.?0+$/, "");
     }
 
-    function renderBlvdStockSection() {
-      const tbody = document.getElementById('blvdStockTableBody');
-      const badge = document.getElementById('lowStockCountBadge');
-      if (!tbody || !badge) return;
+    function normalizeSoldItemName(rawName) {
+      const clean = String(rawName || "").trim();
+      const lower = clean.toLowerCase();
+      if (lower === "chapati halloum" || lower === "hallom" || lower === "halloum") {
+        return "Chapati Hallom";
+      }
+      return clean;
+    }
 
-      const normalized = (Array.isArray(blvdStockItems) ? blvdStockItems : []).map(function(it) {
-        const net = Number(it.netStock !== undefined ? it.netStock : 0) || 0;
-        const minSt = Number(it.minStock !== undefined ? it.minStock : 15) || 15;
-        return {
-          product: String(it.product || ''),
-          category: String(it.category || 'Food'),
-          unit: String(it.unit || 'Pcs'),
-          netStock: net,
-          minStock: minSt,
-          isLow: isLowStockItem(net, minSt)
-        };
-      }).filter(function(it) { return Boolean(it.product); });
-
-      const stockSearchEl = document.getElementById('stockSearchInput');
-      const stockCatEl = document.getElementById('stockCategorySelect');
-      const sQuery = (stockSearchEl ? stockSearchEl.value : '').trim().toLowerCase();
-      const sCat = (stockCatEl ? stockCatEl.value : 'ALL');
-
-      const lowCount = normalized.filter(function(it) { return it.isLow; }).length;
-      badge.textContent = lowCount + ' Low Stock';
-
-      const displayList = normalized.filter(function(it) {
-        if (showLowStockOnly && !it.isLow) return false;
-        if (sCat !== 'ALL' && it.category.toLowerCase() !== sCat.toLowerCase()) return false;
-        if (sQuery && !it.product.toLowerCase().includes(sQuery) && !it.category.toLowerCase().includes(sQuery)) return false;
+    function dedupeOrders(orders) {
+      const seen = new Set();
+      return orders.filter(o => {
+        if (!o.orderId) return true;
+        if (seen.has(o.orderId)) return false;
+        seen.add(o.orderId);
         return true;
       });
-
-      tbody.innerHTML = displayList.length ? displayList.map(function(it) {
-        const statusHtml = it.isLow
-          ? '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300">Low Stock</span>'
-          : '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">OK</span>';
-
-        const stockClass = it.isLow
-          ? 'text-rose-600 dark:text-rose-400 font-extrabold'
-          : 'text-slate-800 dark:text-slate-200 font-semibold';
-
-        return '<tr>' +
-          '<td class="py-2.5 px-4 font-semibold">' + it.product + '</td>' +
-          '<td class="py-2.5 px-4 text-xs text-slate-500">' + it.category + '</td>' +
-          '<td class="py-2.5 px-4 text-right tabular-nums ' + stockClass + '">' + it.netStock + ' ' + it.unit + '</td>' +
-          '<td class="py-2.5 px-4 text-right tabular-nums text-slate-600 dark:text-slate-400">' + it.minStock + ' ' + it.unit + '</td>' +
-          '<td class="py-2.5 px-4">' + statusHtml + '</td>' +
-        '</tr>';
-      }).join('') : '<tr><td colspan="5" class="py-6 px-4 text-center text-slate-500">কোনো স্টক আইটেম পাওয়া যায়নি</td></tr>';
     }
 
-    async function fetchBlvdStockForDashboard() {
-      const endpoint = (localStorage.getItem(STORAGE_KEY_URL) || DEFAULT_WEB_APP_URL).trim();
-      if (!endpoint) return;
-      try {
-        const res = await fetch(endpoint + '?action=getDashboardData');
-        if (!res.ok) return;
-        const data = await res.json();
-        if (Array.isArray(data)) {
-          blvdStockItems = data;
-        } else if (data && Array.isArray(data.rows)) {
-          blvdStockItems = data.rows;
-        } else if (data && Array.isArray(data.data)) {
-          blvdStockItems = data.data;
-        }
-        renderBlvdStockSection();
-      } catch (err) {
-        // নেটওয়ার্ক বা CORS সমস্যার ক্ষেত্রে বিদ্যমান ড্যাশবোর্ড আটকে রাখবে না
-      }
-    }
-
-    function formatRiyadhDate(val) {
-      if (!val) return "";
-      const str = String(val).trim();
-      if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
-      if (/^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}(:\d{2})?$/.test(str)) return str.slice(0, 10);
-      const d = new Date(str);
-      if (isNaN(d.getTime())) return str.slice(0, 10);
-      return new Intl.DateTimeFormat("en-CA", {
-        timeZone: "Asia/Riyadh",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit"
-      }).format(d);
-    }
-
-    function formatRiyadhTimestamp(val) {
-      if (!val) return "";
-      const str = String(val).trim();
-      if (/^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}(:\d{2})?$/.test(str)) return str;
-      const d = new Date(str);
-      if (isNaN(d.getTime())) return str;
-      const parts = new Intl.DateTimeFormat("en-CA", {
-        timeZone: "Asia/Riyadh",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hour12: false
-      }).formatToParts(d);
-      const map = {};
-      parts.forEach(p => { map[p.type] = p.value; });
-      return `${map.year}-${map.month}-${map.day} ${map.hour}:${map.minute}:${map.second}`;
-    }
-
-    function showToast(msg, isError = false) {
+    function showToast(msg, isErr = false) {
       const el = document.getElementById("toastBanner");
-      if (!el) return;
       el.textContent = msg;
-      el.className = isError
-        ? "px-2.5 py-0.5 rounded-lg font-medium text-xs bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300"
-        : "px-2.5 py-0.5 rounded-lg font-medium text-xs bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300";
+      el.className = isErr
+        ? "px-2.5 py-0.5 rounded-lg font-medium text-xs bg-red-100 text-red-800"
+        : "px-2.5 py-0.5 rounded-lg font-medium text-xs bg-emerald-100 text-emerald-800";
       el.classList.remove("hidden");
-      setTimeout(() => el.classList.add("hidden"), 4000);
+      setTimeout(() => el.classList.add("hidden"), 3500);
     }
 
     function normalizeOrder(raw) {
-      const ts = formatRiyadhTimestamp(raw["Timestamp"] || raw.timestamp || "");
-      const dateFromTs = ts ? ts.slice(0, 10) : "";
-      const rawDate = formatRiyadhDate(raw["Date"] || raw.date || "");
-      const effectiveDate = (dateFromTs && rawDate && dateFromTs > rawDate) ? dateFromTs : (dateFromTs || rawDate);
-
+      const ts = String(raw["Timestamp"] || raw.timestamp || "").trim();
+      const date = String(raw["Date"] || raw.date || ts.slice(0, 10) || "").trim().slice(0, 10);
       return {
-        orderId: String(raw["Order ID"] || raw.orderId || raw.id || ""),
-        timestamp: ts || effectiveDate,
-        date: effectiveDate,
+        orderId: String(raw["Order ID"] || raw.orderId || "").trim(),
+        date,
         branch: String(raw["Branch"] || raw.branch || "BLVD.1").trim(),
         paymentMethod: String(raw["Payment Method"] || raw.paymentMethod || "Cash").trim(),
         items: String(raw["Items"] || raw.items || "").trim(),
-        discount: Number(
-          raw["Discount"] ??
-          raw["Discount (SAR)"] ??
-          raw.discount ??
-          raw.discountAmount ??
-          raw.disc ??
-          0
-        ) || 0,
-        cashier: String(raw["Cashier"] || raw.cashier || "Cashier 1").trim(),
+        discount: Number(raw["Discount"] ?? raw.discount ?? 0) || 0,
+        cashier: String(raw["Cashier"] || raw.cashier || "Cashier").trim(),
         total: Number(raw["Total (SAR)"] ?? raw.total ?? 0) || 0,
-        printStatus: String(raw["Print Status"] || raw.printStatus || "No Print").trim(),
         status: String(raw["Status"] || raw.status || "Completed").trim(),
         splitCash: Number(raw["Split Cash"] ?? raw.splitCash ?? 0) || 0
       };
     }
 
-    function normalizeShift(raw) {
-      return {
-        shiftId: String(raw["Shift ID"] || raw.shiftId || "SHF-DEFAULT"),
-        branch: String(raw["Branch"] || raw.branch || "BLVD.1"),
-        cashier: String(raw["Cashier"] || raw.cashier || "Cashier 1"),
-        openedAt: formatRiyadhTimestamp(raw["Opened At"] || raw.openedAt || ""),
-        openingCash: Number(raw["Opening Cash"] ?? raw.openingCash ?? 0) || 0,
-        cashSales: Number(raw["Cash Sales"] ?? raw.cashSales ?? 0) || 0,
-        cardSales: Number(raw["Card Sales"] ?? raw.cardSales ?? 0) || 0,
-        netSales: Number(raw["Net Sales"] ?? raw.netSales ?? 0) || 0,
-        cashDiff: Number(raw["Cash Diff"] ?? raw.cashDiff ?? 0) || 0,
-        status: String(raw["Status"] || raw.status || "Open")
-      };
-    }
-
-    function getCombinedOrders() {
-      return [...serverOrders, ...localTestOrders];
-    }
-
     function populateCashierFilter() {
-      const select = document.getElementById("filterCashier");
-      if (!select) return;
-      const current = select.value;
-      const names = new Set(["Admin", "Cashier 1", "Cashier 2"]);
-      allCashiers.forEach(c => {
-        const n = String(c["Name"] || c.name || "").trim();
-        if (n) names.add(n);
-      });
-      getCombinedOrders().forEach(o => {
-        if (o.cashier) names.add(String(o.cashier).trim());
-      });
-
-      select.innerHTML = '<option value="ALL">All Cashiers (সব ক্যাশিয়ার)</option>';
-      names.forEach(name => {
+      const sel = document.getElementById("filterCashier");
+      const cur = sel.value;
+      const set = new Set();
+      allCashiers.forEach(c => { const n = String(c["Name"] || c.name || "").trim(); if (n) set.add(n); });
+      serverOrders.forEach(o => { if (o.cashier) set.add(o.cashier); });
+      sel.innerHTML = '<option value="ALL">All Cashiers</option>';
+      [...set].sort().forEach(n => {
         const opt = document.createElement("option");
-        opt.value = name;
-        opt.textContent = name;
-        select.appendChild(opt);
+        opt.value = n; opt.textContent = n;
+        sel.appendChild(opt);
       });
-      if ([...names].includes(current)) select.value = current;
+      if ([...set].includes(cur)) sel.value = cur;
     }
 
     function getFilteredOrders() {
@@ -614,338 +287,214 @@
       const fBranch = document.getElementById("filterBranch").value;
       const fPayment = document.getElementById("filterPayment").value.toLowerCase();
       const fCashier = document.getElementById("filterCashier").value;
-      const fSearch = document.getElementById("filterSearch").value.trim().toLowerCase();
-
-      return getCombinedOrders().filter(o => {
+      return serverOrders.filter(o => {
         if (fDate && o.date !== fDate) return false;
-        if (fBranch !== "ALL" && o.branch !== fBranch) return false;
-        if (fPayment !== "all") {
-          const pm = o.paymentMethod.toLowerCase();
-          if (fPayment === "card" && !pm.includes("card") && !pm.includes("visa")) return false;
-          else if (fPayment !== "card" && !pm.includes(fPayment)) return false;
-        }
+        if (fBranch !== "ALL" && o.branch.toUpperCase() !== fBranch.toUpperCase()) return false;
+        if (fPayment !== "all" && !o.paymentMethod.toLowerCase().includes(fPayment)) return false;
         if (fCashier !== "ALL" && o.cashier !== fCashier) return false;
-        if (fSearch) {
-          const hay = `${o.orderId} ${o.items} ${o.cashier} ${o.branch}`.toLowerCase();
-          if (!hay.includes(fSearch)) return false;
-        }
         return true;
       });
     }
 
-    function renderDashboard() {
-      const combined = getCombinedOrders();
+    function renderAll() {
       const filtered = getFilteredOrders();
       const completed = filtered.filter(o => o.status.toLowerCase() !== "returned");
-      const returnedCount = filtered.length - completed.length;
-
-      let netSales = 0, cashSales = 0, cardSales = 0, splitCash = 0, totalDiscount = 0;
+      let net = 0, cash = 0, card = 0, disc = 0;
+      const itemMap = new Map();
 
       completed.forEach(o => {
-        netSales += o.total;
-        totalDiscount += o.discount;
+        net += o.total;
+        disc += o.discount;
         const pm = o.paymentMethod.toLowerCase();
-        if (pm.includes("split")) {
-          splitCash += o.splitCash;
-          cashSales += o.splitCash;
-          cardSales += Math.max(0, o.total - o.splitCash);
-        } else if (pm.includes("card") || pm.includes("visa")) {
-          cardSales += o.total;
-        } else {
-          cashSales += o.total;
-        }
+        if (pm.includes("split")) { cash += o.splitCash; card += Math.max(0, o.total - o.splitCash); }
+        else if (pm.includes("card")) card += o.total;
+        else cash += o.total;
+
+        const parts = o.items.split(",").map(s => s.trim()).filter(Boolean);
+        const parsedParts = parts.map(part => {
+          const m = part.match(/^(.*?)\s+x(\d+(?:\.\d+)?)$/i);
+          const name = normalizeSoldItemName((m ? m[1] : part).trim());
+          const qty = m ? (Number(m[2]) || 1) : 1;
+          const price = MENU_PRICES_SAR[name.toLowerCase()] || 0;
+          return { name, qty, price };
+        });
+
+        const mappedSum = parsedParts.reduce((sum, x) => sum + (x.qty * x.price), 0);
+        const orderNet = Math.max(0, o.total);
+
+        parsedParts.forEach(x => {
+          let rev = x.qty * x.price;
+          if (rev === 0 && orderNet > 0 && parsedParts.length > 0) {
+            rev = orderNet / parsedParts.length;
+          } else if (mappedSum > 0 && orderNet > 0) {
+            rev = (x.qty * x.price / mappedSum) * orderNet;
+          }
+
+          const prev = itemMap.get(x.name) || { qty: 0, revenue: 0 };
+          prev.qty += x.qty;
+          prev.revenue += rev;
+          itemMap.set(x.name, prev);
+        });
       });
 
-      const avgOrder = completed.length ? (netSales / completed.length) : 0;
-
-      document.getElementById("kpiNetSales").textContent = netSales.toFixed(2);
+      document.getElementById("kpiNetSales").textContent = net.toFixed(2);
       document.getElementById("kpiTotalOrders").textContent = filtered.length;
-      document.getElementById("kpiOrderBreakdown").textContent = `${completed.length} Completed • ${returnedCount} Returned`;
-      document.getElementById("kpiAvgOrder").textContent = avgOrder.toFixed(2);
-      document.getElementById("kpiCashSales").textContent = cashSales.toFixed(2);
-      document.getElementById("kpiCardSales").textContent = cardSales.toFixed(2);
-      document.getElementById("kpiSplitCash").textContent = splitCash.toFixed(2);
+      document.getElementById("kpiOrderBreakdown").textContent = `${completed.length} Completed • ${filtered.length - completed.length} Returned`;
+      document.getElementById("kpiCashSales").textContent = cash.toFixed(2);
+      document.getElementById("kpiCardSales").textContent = card.toFixed(2);
+      document.getElementById("totalDiscountLabel").textContent = disc.toFixed(2);
+      document.getElementById("activeFilterCount").textContent = `Showing ${filtered.length} of ${serverOrders.length} orders`;
 
-      document.getElementById("paymentTotalLabel").textContent = `${netSales.toFixed(2)} SAR`;
-      document.getElementById("totalDiscountLabel").textContent = `${totalDiscount.toFixed(2)} SAR`;
-
-      const cashPct = netSales > 0 ? Math.round((cashSales / netSales) * 100) : 0;
-      const cardPct = netSales > 0 ? Math.round((cardSales / netSales) * 100) : 0;
-      const splitPct = netSales > 0 ? Math.round((splitCash / netSales) * 100) : 0;
-
-      document.getElementById("barCashAmount").textContent = cashSales.toFixed(2);
-      document.getElementById("barCashPct").textContent = `${cashPct}%`;
-      document.getElementById("barCashFill").style.width = `${cashPct}%`;
-
-      document.getElementById("barCardAmount").textContent = cardSales.toFixed(2);
-      document.getElementById("barCardPct").textContent = `${cardPct}%`;
-      document.getElementById("barCardFill").style.width = `${cardPct}%`;
-
-      document.getElementById("barSplitAmount").textContent = splitCash.toFixed(2);
-      document.getElementById("barSplitPct").textContent = `${splitPct}%`;
-      document.getElementById("barSplitFill").style.width = `${splitPct}%`;
-
-      const fBranchNow = document.getElementById("filterBranch").value;
-      const fCashierNow = document.getElementById("filterCashier").value;
-      const shift = allShifts.find(s => {
-        const bMatch = fBranchNow === "ALL" || s.branch === fBranchNow;
-        const cMatch = fCashierNow === "ALL" || s.cashier === fCashierNow;
-        return bMatch && cMatch;
-      }) || allShifts.find(s => fBranchNow === "ALL" || s.branch === fBranchNow) || allShifts[0] || normalizeShift({});
-
-      const liveCashSales = shift.cashSales > 0 ? shift.cashSales : cashSales;
-      const liveCardSales = shift.cardSales > 0 ? shift.cardSales : cardSales;
-      const liveNetSales = shift.netSales > 0 ? shift.netSales : netSales;
-      const expectedCash = shift.openingCash + liveCashSales;
-
-      document.getElementById("shiftIdVal").textContent = shift.shiftId;
-      document.getElementById("shiftBranchCashierVal").textContent = `${shift.branch} • ${shift.cashier}`;
-      document.getElementById("shiftOpenedVal").textContent = shift.openedAt || "--";
-      document.getElementById("shiftOpeningCashVal").textContent = `${shift.openingCash.toFixed(2)} SAR`;
-      document.getElementById("shiftCashSalesVal").textContent = `${liveCashSales.toFixed(2)} SAR`;
-      document.getElementById("shiftCardSalesVal").textContent = `${liveCardSales.toFixed(2)} SAR`;
-      document.getElementById("shiftExpectedCashVal").textContent = `${expectedCash.toFixed(2)} SAR`;
-      document.getElementById("shiftCashDiffVal").textContent = `${shift.cashDiff.toFixed(2)} SAR`;
-      document.getElementById("shiftNetSalesVal").textContent = `${liveNetSales.toFixed(2)} SAR`;
-      document.getElementById("shiftStatusText").textContent = shift.status;
-
-      document.getElementById("tableSummaryBadge").textContent = `${filtered.length} Orders Shown`;
-      document.getElementById("activeFilterCount").textContent = `Showing ${filtered.length} of ${combined.length} orders`;
-
-      const tbody = document.getElementById("ordersTableBody");
-      const mobileList = document.getElementById("ordersMobileList");
-      const emptyState = document.getElementById("emptyOrdersState");
-
-      tbody.innerHTML = "";
-      mobileList.innerHTML = "";
-
-      if (!filtered.length) {
-        emptyState.classList.remove("hidden");
-        return;
-      }
-      emptyState.classList.add("hidden");
-
-      filtered.slice().reverse().forEach(o => {
-        const isReturned = o.status.toLowerCase() === "returned";
-        const statusBadge = isReturned
-          ? '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">Returned</span>'
-          : '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Completed</span>';
-
-        const printBadge = o.printStatus.toLowerCase() === "printed"
-          ? '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">Printed</span>'
-          : '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">No Print</span>';
-
-        const tr = document.createElement("tr");
-        tr.className = "hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition";
-        tr.innerHTML = `
-          <td class="py-3 px-4 font-bold tabular-nums">${o.orderId}</td>
-          <td class="py-3 px-4 text-xs tabular-nums">
-            <div class="font-semibold">${o.date}</div>
-            <div class="text-slate-500">${o.timestamp}</div>
-          </td>
-          <td class="py-3 px-4 font-medium">${o.branch}</td>
-          <td class="py-3 px-4">${o.paymentMethod}</td>
-          <td class="py-3 px-4">${o.items}</td>
-          <td class="py-3 px-4 text-right tabular-nums ${o.discount > 0 ? 'text-amber-600 dark:text-amber-400 font-bold' : ''}">${o.discount.toFixed(2)}</td>
-          <td class="py-3 px-4">${o.cashier}</td>
-          <td class="py-3 px-4 text-right font-bold tabular-nums">${o.total.toFixed(2)}</td>
-          <td class="py-3 px-4">${printBadge}</td>
-          <td class="py-3 px-4">${statusBadge}</td>
-          <td class="py-3 px-4 text-center no-print">
-            <button type="button" onclick="toggleOrderReturn('${o.orderId}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
-              ${isReturned ? "Restore" : "Return"}
-            </button>
-          </td>
-        `;
-        tbody.appendChild(tr);
-
-        const card = document.createElement("div");
-        card.className = "p-4 space-y-2";
-        card.innerHTML = `
-          <div class="flex items-center justify-between">
-            <span class="font-bold text-sm">${o.orderId}</span>
-            <span class="font-extrabold text-sm text-amber-600 tabular-nums">${o.total.toFixed(2)} SAR</span>
-          </div>
-          <div class="text-xs text-slate-500">${o.date} • ${o.timestamp} • ${o.branch}</div>
-          <div class="text-sm">${o.items}</div>
-          <div class="flex items-center justify-between pt-1">
-            <span class="text-xs font-medium text-slate-500">${o.paymentMethod} • ${o.cashier}${o.discount > 0 ? ' • Disc: ' + o.discount.toFixed(2) : ''}</span>
-            <div class="flex items-center gap-1.5">${printBadge}${statusBadge}</div>
-          </div>
-        `;
-        mobileList.appendChild(card);
+      // Items sold + Total
+      const itemsArr = [...itemMap.entries()].sort((a, b) => b[1].qty - a[1].qty);
+      let totalQty = 0;
+      let totalRev = 0;
+      itemsArr.forEach(([, stat]) => {
+        totalQty += stat.qty;
+        totalRev += stat.revenue;
       });
+
+      document.getElementById("itemsSoldBadge").textContent = `${itemsArr.length} Items`;
+      document.getElementById("itemsSoldTableBody").innerHTML = itemsArr.length ? itemsArr.map(([name, stat]) => `
+        <tr>
+          <td class="py-2.5 px-4 font-medium">${escapeHtml(name)}</td>
+          <td class="py-2.5 px-4 text-right font-bold tabular-nums">${formatStockNum(stat.qty)}</td>
+          <td class="py-2.5 px-4 text-right font-semibold tabular-nums">${stat.revenue.toFixed(2)}</td>
+        </tr>
+      `).join("") : '<tr><td colspan="3" class="py-5 text-center text-slate-500">No items sold</td></tr>';
+
+      document.getElementById("itemsTotalQty").textContent = formatStockNum(totalQty);
+      document.getElementById("itemsTotalRevenue").textContent = totalRev.toFixed(2);
+
+      // BLVD Stock
+      const q = document.getElementById("stockSearchInput").value.trim().toLowerCase();
+      const stockNorm = blvdStockItems.map(it => ({
+        product: String(it.product || it["Product Name"] || ""),
+        category: String(it.category || it["Category"] || "Food"),
+        unit: String(it.unit || it["Unit"] || "Pcs"),
+        netStock: Number(it.netStock ?? it["Net Stock"] ?? 0) || 0,
+        minStock: Number(it.minStock ?? it["Min Stock"] ?? 15) || 15
+      })).filter(it => it.product);
+
+      const lowCount = stockNorm.filter(it => it.netStock <= it.minStock).length;
+      document.getElementById("lowStockCountBadge").textContent = `${lowCount} Low Stock`;
+
+      const stockShown = stockNorm.filter(it => {
+        if (showLowStockOnly && it.netStock > it.minStock) return false;
+        if (q && !it.product.toLowerCase().includes(q) && !it.category.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      document.getElementById("blvdStockTableBody").innerHTML = stockShown.length ? stockShown.map(it => {
+        const isLow = it.netStock <= it.minStock;
+        return `<tr>
+          <td class="py-2.5 px-4 font-semibold">${escapeHtml(it.product)}</td>
+          <td class="py-2.5 px-4 text-slate-500">${escapeHtml(it.category)}</td>
+          <td class="py-2.5 px-4 text-right font-bold tabular-nums ${isLow ? "text-rose-600" : ""}">${formatStockNum(it.netStock)} ${escapeHtml(it.unit)}</td>
+          <td class="py-2.5 px-4 text-right tabular-nums">${formatStockNum(it.minStock)} ${escapeHtml(it.unit)}</td>
+          <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-full text-xs font-semibold ${isLow ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-700"}">${isLow ? "Low Stock" : "OK"}</span></td>
+        </tr>`;
+      }).join("") : '<tr><td colspan="5" class="py-5 text-center text-slate-500">No stock items</td></tr>';
     }
 
-    function toggleOrderReturn(orderId) {
-      const target = getCombinedOrders().find(o => o.orderId === orderId);
-      if (!target) return;
-      target.status = target.status.toLowerCase() === "returned" ? "Completed" : "Returned";
-      renderDashboard();
-    }
-
-    async function fetchLiveData() {
-      const inputEl = document.getElementById("endpointUrlInput");
-      let url = (inputEl.value || localStorage.getItem(STORAGE_KEY_URL) || DEFAULT_WEB_APP_URL).trim();
-      inputEl.value = url;
-      if (!url) return;
-
-      const sep = url.includes("?") ? "&" : "?";
-      const fetchUrl = url.includes("action=") ? url : `${url}${sep}action=dashboard`;
+    async function fetchAll() {
+      const baseUrl = getEndpoint();
+      document.getElementById("endpointUrlInput").value = baseUrl;
+      const sep = baseUrl.includes("?") ? "&" : "?";
 
       try {
-        const res = await fetch(fetchUrl);
-        const data = await res.json();
-        const rawOrders = data.sales || data.orders || [];
-        const rawShifts = data.shifts || [];
-        allCashiers = data.cashiers || [];
+        const [dashRes, stockRes] = await Promise.allSettled([
+          fetch(`${baseUrl}${sep}action=dashboard&branch=ALL`),
+          fetch(`${baseUrl}${sep}action=getDashboardData`)
+        ]);
 
-        serverOrders = rawOrders.map(normalizeOrder);
-        allShifts = rawShifts.length ? rawShifts.map(normalizeShift) : [normalizeShift({})];
+        let dashOk = false;
+        if (dashRes.status === "fulfilled" && dashRes.value.ok) {
+          const dashJson = await dashRes.value.json();
+          const payload = (dashJson && dashJson.data && !Array.isArray(dashJson.data)) ? dashJson.data : dashJson;
+          if (dashJson && dashJson.ok === false) throw new Error(dashJson.error || "Dashboard API error");
 
-        document.getElementById("liveModeText").textContent = "Live Google Sheets • লাইভ সংযুক্ত";
-        document.getElementById("lastSyncTime").textContent = formatRiyadhTimestamp(new Date().toISOString());
+          const rawOrders = (payload && (payload.sales || payload.orders)) || [];
+          allCashiers = (payload && payload.cashiers) || [];
+          serverOrders = dedupeOrders(rawOrders.map(normalizeOrder));
+          dashOk = true;
+        }
+
+        let stockOk = false;
+        if (stockRes.status === "fulfilled" && stockRes.value.ok) {
+          const stockJson = await stockRes.value.json();
+          if (Array.isArray(stockJson)) blvdStockItems = stockJson;
+          else if (stockJson && Array.isArray(stockJson.rows)) blvdStockItems = stockJson.rows;
+          else if (stockJson && Array.isArray(stockJson.data)) blvdStockItems = stockJson.data;
+          stockOk = true;
+        }
+
+        if (!dashOk && !stockOk) {
+          throw new Error("Dashboard ও Stock API দুটোই সাড়া দেয়নি");
+        }
+
+        document.getElementById("liveModeText").textContent = (dashOk && stockOk) ? "Live Google Sheets" : "Partial Sync";
+        document.getElementById("lastSyncTime").textContent = new Date().toLocaleTimeString();
+        document.getElementById("apiDebugText").textContent = `Orders: ${serverOrders.length} • Stock: ${blvdStockItems.length}`;
 
         populateCashierFilter();
-        renderDashboard();
+        renderAll();
       } catch (err) {
-        console.error(err);
-        document.getElementById("liveModeText").textContent = "Connection Error";
-        showToast("Sync error — check Web App URL", true);
+        document.getElementById("liveModeText").textContent = "Sync Error";
+        document.getElementById("apiDebugText").textContent = err.message || String(err);
+        showToast(err.message || "Sync failed", true);
       }
-    }
-
-    function exportToCsv() {
-      const rows = getFilteredOrders();
-      const headers = ["Order ID", "Date", "Timestamp", "Branch", "Payment Method", "Items", "Discount", "Cashier", "Total (SAR)", "Print Status", "Status"];
-      const lines = [headers.join(",")];
-      rows.forEach(o => {
-        lines.push([
-          o.orderId, o.date, o.timestamp, o.branch, o.paymentMethod,
-          `"${o.items.replace(/"/g, '""')}"`, o.discount, o.cashier, o.total, o.printStatus, o.status
-        ].join(","));
-      });
-      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `hazzat_sales_${formatRiyadhDate(new Date().toISOString())}.csv`;
-      a.click();
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-      const savedUrl = localStorage.getItem(STORAGE_KEY_URL) || DEFAULT_WEB_APP_URL;
-      document.getElementById("endpointUrlInput").value = savedUrl;
+      document.getElementById("endpointUrlInput").value = localStorage.getItem(STORAGE_KEY_URL) || DEFAULT_WEB_APP_URL;
 
-      document.getElementById("refreshBtn").addEventListener("click", () => {
-        fetchLiveData();
-        showToast("Refreshed from Google Sheets");
-      });
-
-      document.getElementById("toggleConfigBtn").addEventListener("click", () => {
-        document.getElementById("configPanel").classList.toggle("hidden");
-      });
-      document.getElementById("closeConfigBtn").addEventListener("click", () => {
-        document.getElementById("configPanel").classList.add("hidden");
-      });
-
-      document.getElementById("sheetConfigForm").addEventListener("submit", (e) => {
+      document.getElementById("refreshBtn").addEventListener("click", fetchAll);
+      document.getElementById("toggleConfigBtn").addEventListener("click", () => document.getElementById("configPanel").classList.toggle("hidden"));
+      document.getElementById("sheetConfigForm").addEventListener("submit", e => {
         e.preventDefault();
-        const url = document.getElementById("endpointUrlInput").value.trim();
-        localStorage.setItem(STORAGE_KEY_URL, url);
-        fetchLiveData();
-        showToast("Saved & connected");
+        localStorage.setItem(STORAGE_KEY_URL, document.getElementById("endpointUrlInput").value.trim());
+        fetchAll();
       });
-
       document.getElementById("resetUrlBtn").addEventListener("click", () => {
         localStorage.setItem(STORAGE_KEY_URL, DEFAULT_WEB_APP_URL);
         document.getElementById("endpointUrlInput").value = DEFAULT_WEB_APP_URL;
-        fetchLiveData();
+        fetchAll();
       });
 
-      ["filterDate", "filterBranch", "filterPayment", "filterCashier", "filterSearch"].forEach(id => {
-        document.getElementById(id).addEventListener("input", renderDashboard);
-        document.getElementById(id).addEventListener("change", renderDashboard);
+      ["filterDate", "filterBranch", "filterPayment", "filterCashier", "stockSearchInput"].forEach(id => {
+        document.getElementById(id).addEventListener("input", renderAll);
+        document.getElementById(id).addEventListener("change", renderAll);
       });
-
       document.getElementById("clearFiltersBtn").addEventListener("click", () => {
-        document.getElementById("filterDate").value = "";
-        document.getElementById("filterBranch").value = "ALL";
-        document.getElementById("filterPayment").value = "ALL";
-        document.getElementById("filterCashier").value = "ALL";
-        document.getElementById("filterSearch").value = "";
-        renderDashboard();
+        ["filterDate", "stockSearchInput"].forEach(id => document.getElementById(id).value = "");
+        ["filterBranch", "filterPayment", "filterCashier"].forEach(id => document.getElementById(id).value = "ALL");
+        renderAll();
       });
 
-      const modal = document.getElementById("sampleOrderModal");
-      document.getElementById("openSampleModalBtn").addEventListener("click", () => {
-        modal.classList.remove("hidden");
-        modal.classList.add("flex");
-      });
-      ["closeSampleModalBtn", "cancelSampleBtn"].forEach(id => {
-        document.getElementById(id).addEventListener("click", () => {
-          modal.classList.add("hidden");
-          modal.classList.remove("flex");
-        });
+      document.getElementById("toggleLowOnlyBtn").addEventListener("click", e => {
+        showLowStockOnly = !showLowStockOnly;
+        e.target.textContent = showLowStockOnly ? "Show All Items" : "Show Low Only";
+        renderAll();
       });
 
-      document.getElementById("sampleOrderForm").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const rTs = formatRiyadhTimestamp(new Date().toISOString());
-        const rDate = rTs.slice(0, 10);
-        const total = Number(document.getElementById("sampleTotal").value) || 0;
-        const pm = document.getElementById("samplePayment").value;
-
-        localTestOrders.push({
-          orderId: `ORD-TEST-${Math.floor(1000 + Math.random() * 9000)}`,
-          timestamp: rTs,
-          date: rDate,
-          branch: document.getElementById("sampleBranch").value,
-          paymentMethod: pm,
-          items: document.getElementById("sampleItems").value,
-          discount: Number(document.getElementById("sampleDiscount").value) || 0,
-          cashier: document.getElementById("sampleCashier").value || "Cashier 1",
-          total: total,
-          printStatus: "No Print",
-          status: "Completed",
-          splitCash: pm === "Split" ? Math.round(total / 2) : 0
-        });
-
-        modal.classList.add("hidden");
-        modal.classList.remove("flex");
-        populateCashierFilter();
-        renderDashboard();
-        showToast("Test order added!");
+      document.getElementById("exportCsvBtn").addEventListener("click", () => {
+        const rows = getFilteredOrders();
+        const lines = ["Order ID,Date,Branch,Payment,Cashier,Total,Status"];
+        rows.forEach(o => lines.push([
+          csvCell(o.orderId), csvCell(o.date), csvCell(o.branch),
+          csvCell(o.paymentMethod), csvCell(o.cashier), csvCell(o.total), csvCell(o.status)
+        ].join(",")));
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv" }));
+        a.download = "hazzat_sales.csv";
+        a.click();
       });
 
-      document.getElementById("toggleShiftStatusBtn").addEventListener("click", () => {
-        if (!allShifts.length) return;
-        allShifts[0].status = allShifts[0].status.toLowerCase() === "open" ? "Closed" : "Open";
-        renderDashboard();
-      });
+      document.getElementById("themeToggleDesktopBtn").addEventListener("click", () => document.documentElement.classList.toggle("dark"));
 
-      const lowBtn = document.getElementById("toggleLowOnlyBtn");
-      if (lowBtn) {
-        lowBtn.addEventListener("click", () => {
-          showLowStockOnly = !showLowStockOnly;
-          lowBtn.textContent = showLowStockOnly ? "Show All Items" : "Show Low Only";
-          renderBlvdStockSection();
-        });
-      }
-      const stockSearchInput = document.getElementById("stockSearchInput");
-      if (stockSearchInput) stockSearchInput.addEventListener("input", renderBlvdStockSection);
-      const stockCatSelect = document.getElementById("stockCategorySelect");
-      if (stockCatSelect) stockCatSelect.addEventListener("change", renderBlvdStockSection);
-
-      document.getElementById("exportCsvBtn").addEventListener("click", exportToCsv);
-      document.getElementById("printBtn").addEventListener("click", () => window.print());
-
-      const toggleTheme = () => document.documentElement.classList.toggle("dark");
-      document.getElementById("themeToggleBtn").addEventListener("click", toggleTheme);
-      document.getElementById("themeToggleDesktopBtn").addEventListener("click", toggleTheme);
-
-      fetchLiveData();
-      fetchBlvdStockForDashboard();
-      setInterval(fetchLiveData, 15000);
+      fetchAll();
+      setInterval(fetchAll, 30000);
     });
   </script>
 </body>
